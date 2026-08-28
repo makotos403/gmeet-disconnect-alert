@@ -1,0 +1,6 @@
+# store submission packages
+*.zip
+
+# OS cruft
+.DS_Store
+Thumbs.db

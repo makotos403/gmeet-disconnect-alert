@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <title>切断アラート for Google Meet</title>
+  <style>
+    :root {
+      --bg: #ffffff;
+      --fg: #202124;
+      --sub: #5f6368;
+      --line: #dadce0;
+      --blue: #1a73e8;
+      --danger-bg: #fce8e6;
+      --danger-fg: #c5221f;
+      --ok-bg: #e6f4ea;
+      --ok-fg: #137333;
+      --warn-bg: #fef7e0;
+      --warn-fg: #b06000;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; padding: 12px;
+      font-family: 'Google Sans', Roboto, Arial, sans-serif;
+      font-size: 13px; color: var(--fg); background: var(--bg);
+    }
+    h3 { margin: 0 0 8px; font-size: 14px; color: #3c4043; }
+    textarea {
+      width: 100%; height: 70px; border-radius: 6px; border: 1px solid var(--line);
+      padding: 8px; font-size: 11px; margin-bottom: 8px; resize: vertical;
+    }
+    .btn-container { display: flex; flex-direction: column; gap: 6px; margin-bottom: 10px; }
+    button {
+      border: none; border-radius: 18px; padding: 8px 12px;
+      font-size: 12px; font-weight: 500; cursor: pointer;
+    }
+    #btn-start { background: var(--blue); color: #fff; }
+    #btn-stop { background: #f1f3f4; color: #3c4043; display: none; }
+    .list-header { font-size: 11px; font-weight: 600; color: var(--sub); margin: 8px 0 4px; }
+    .box { min-height: 26px; padding: 8px; border-radius: 6px; word-break: break-all; font-size: 12px; }
+    #absent-list { color: var(--danger-fg); background: var(--danger-bg); }
+    #online-list { color: var(--ok-fg); background: var(--ok-bg); }
+    #count-bar {
+      display: flex; align-items: baseline; justify-content: center; gap: 4px;
+      font-variant-numeric: tabular-nums; font-weight: 700;
+      font-size: 30px; line-height: 1.1; margin: 2px 0 2px;
+    }
+    #count-bar .sep { color: var(--line); font-weight: 400; font-size: 22px; }
+    #count-bar .down { color: var(--danger-fg); }
+    #count-bar .up { color: var(--ok-fg); }
+    #count-bar .total { color: var(--fg); }
+    #count-bar.idle { font-size: 20px; color: var(--sub); font-weight: 500; }
+    #count-legend { text-align: center; font-size: 10px; color: var(--sub); margin-bottom: 8px; letter-spacing: .04em; }
+    #count-legend.hidden { visibility: hidden; }
+    #self-status { padding: 6px 8px; border-radius: 6px; font-size: 11px; margin-bottom: 8px; background: var(--ok-bg); color: var(--ok-fg); }
+    #self-status.trouble { background: var(--danger-bg); color: var(--danger-fg); font-weight: 600; }
+    .pill { display: inline-block; margin: 2px 4px 2px 0; padding: 1px 6px; background: rgba(0,0,0,.06); border-radius: 10px; }
+    details { border-top: 1px solid #f1f3f4; padding-top: 8px; margin-top: 10px; }
+    summary { cursor: pointer; font-weight: 600; color: var(--sub); user-select: none; }
+    #status-log { font-size: 11px; max-height: 150px; overflow-y: auto; color: #3c4043; padding: 8px 0; }
+    #status-log div { margin-bottom: 3px; }
+    #status-log .warn { color: var(--warn-fg); }
+    #status-log .err { color: var(--danger-fg); }
+    #status-log .ok { color: var(--ok-fg); }
+    #diag { width: 100%; height: 120px; font-size: 10px; font-family: monospace; }
+    .mini { font-size: 10px; color: var(--sub); margin-top: 4px; }
+  </style>
+</head>
+<body>
+  <h3>切断アラート <span style="font-weight:400;color:var(--sub);font-size:11px;">for Google Meet</span></h3>
+
+  <div id="count-bar" class="idle">–</div>
+  <div id="count-legend" class="hidden">切断&nbsp;/&nbsp;接続&nbsp;/&nbsp;総数</div>
+
+  <div id="self-status">自分の接続: 確認中…</div>
+
+  <textarea id="expected-list" placeholder="空のまま開始 → 現在の参加者を自動登録&#10;名前を入力して開始 → そのリストで監視"></textarea>
+
+  <div class="btn-container">
+    <button id="btn-start">監視開始</button>
+    <button id="btn-stop">監視停止</button>
+  </div>
+
+  <div class="list-header">🔴 不在・切断中</div>
+  <div id="absent-list" class="box">(待機中)</div>
+
+  <div class="list-header">🟢 オンライン</div>
+  <div id="online-list" class="box">(待機中)</div>
+
+  <details>
+    <summary>イベントログ</summary>
+    <div id="status-log"></div>
+  </details>
+
+  <details>
+    <summary>診断情報（うまく取れない時）</summary>
+    <p class="mini">Meet画面で「全員を表示（参加者パネル）」を開いた状態で押してください。出力をそのまま開発者に渡すとセレクタを調整できます。</p>
+    <button id="btn-diag" style="background:#f1f3f4;color:#3c4043;">診断情報を取得</button>
+    <button id="btn-copy-diag" style="background:#f1f3f4;color:#3c4043;">コピー</button>
+    <textarea id="diag" readonly placeholder="ここに診断結果が出ます"></textarea>
+  </details>
+
+  <script src="panel.js"></script>
+</body>
+</html>

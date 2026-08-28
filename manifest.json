@@ -1,0 +1,34 @@
+{
+  "manifest_version": 3,
+  "name": "切断アラート for Google Meet",
+  "short_name": "切断アラート",
+  "version": "1.0.0",
+  "description": "Google Meetで参加者が切断・退出・再接続したのを即座に検知し、音とアラートで通知。通信が不安定な環境での会議や出席確認に。",
+  "permissions": ["windows", "storage"],
+  "host_permissions": ["https://meet.google.com/*"],
+  "icons": {
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "action": {
+    "default_title": "切断アラート for Google Meet を開く",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "32": "icons/icon32.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": ["https://meet.google.com/*"],
+      "js": ["content.js"],
+      "run_at": "document_idle"
+    }
+  ]
+}
