@@ -13,6 +13,9 @@ const POLL_MS = 3000;
 // 1-poll gap is normal noise. Meet's own "退出しました" announcement bypasses
 // this and alarms immediately (a reaction never produces that announcement).
 const MISS_THRESHOLD = 3;
+// consecutive polls a NEW participant id must be present before we auto-enroll
+// them into the watch list (auto mode only). Guards against transient junk.
+const JOIN_THRESHOLD = 2;
 
 // strip parenthetical status + whitespace so name comparison is stable
 const normName = (s) =>
@@ -44,6 +47,7 @@ let idleTimer = null;
 let expectedList = [];
 let missCount = new Map(); // key -> consecutive misses
 let absent = new Set(); // keys currently alarming
+let joinSeen = new Map(); // new participant id -> consecutive polls seen (auto-enroll)
 
 // ---------------------------------------------------------------------------
 // logging
@@ -190,6 +194,7 @@ async function startMonitoring() {
   stopIdlePoll();
   missCount.clear();
   absent.clear();
+  joinSeen.clear();
   els.start.disabled = true;
   els.stop.style.display = "block";
   log(`<span class="ok">監視開始（${mode === "auto" ? "自動登録" : "入力リスト"} / ${expectedList.length}名）</span>`);
@@ -274,6 +279,25 @@ async function tick(prefetched) {
         flashTitle(`🔴 ${entry.name} 切断`);
       }
     }
+  }
+
+  // auto-enroll latecomers (auto mode only): a NEW id present for a few polls
+  // in a row is treated as someone who joined after monitoring started.
+  if (mode === "auto") {
+    const watchedIds = new Set(expectedList.map((e) => e.key));
+    for (const r of roster) {
+      if (!r.id || !r.name || watchedIds.has(r.id)) continue;
+      const seen = (joinSeen.get(r.id) || 0) + 1;
+      joinSeen.set(r.id, seen);
+      if (seen >= JOIN_THRESHOLD) {
+        expectedList.push({ key: r.id, name: r.name });
+        missCount.set(r.id, 0);
+        joinSeen.delete(r.id);
+        log(`<span class="ok">➕ 監視に追加: ${escapeHtml(r.name)}（後から参加）</span>`, "ok");
+      }
+    }
+    // forget ids that vanished again before being enrolled
+    for (const id of [...joinSeen.keys()]) if (!presentById.has(id)) joinSeen.delete(id);
   }
 
   updateMonitorCounts();
