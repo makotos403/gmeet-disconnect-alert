@@ -52,7 +52,7 @@
   const NAME_BLOCKLIST = new Set([
     "背景とエフェクト", "背景とエフェクトを適用", "ビジュアル エフェクトを適用",
     "他のユーザーに表示されます", "あなた", "自分", "接続が不安定です",
-    "Background and effects", "Apply visual effects", "Reconnecting",
+    "Background and effects", "Apply visual effects", "Reconnecting", "通話から削除", "再フレーム",
   ]);
 
   const state = {
